@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>A Letter for Nana ♡</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f1ebf7;
+            font-family: Georgia, "Times New Roman", serif;
+            overflow-x: hidden;
+            color: #3f3745;
+        }
+
+        /* =========================
+           ESTRELLAS DEL FONDO
+        ========================= */
+
+        .stars {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            color: #b99acb;
+            font-size: 18px;
+            opacity: 0.6;
+            animation: floatStar linear infinite;
+        }
+
+        @keyframes floatStar {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 0.6;
+            }
+
+            80% {
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: translateY(-20vh) rotate(180deg);
+                opacity: 0;
+            }
+        }
+
+        /* =========================
+           PANTALLA INICIAL
+        ========================= */
+
+        .intro {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 20px;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        .intro.hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .intro-text {
+            margin-bottom: 30px;
+            font-size: 18px;
+            letter-spacing: 2px;
+            color: #80628e;
+            text-align: center;
+            animation: breathe 2s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% {
+                opacity: 0.6;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* =========================
+           SOBRE
+        ========================= */
+
+        .envelope-container {
+            position: relative;
+            width: 330px;
+            height: 230px;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 190px;
+            bottom: 0;
+            background: #c9add8;
+            border-radius: 5px;
+            box-shadow:
+                0 20px 45px rgba(74, 53, 85, 0.18);
+            transition: transform 1s ease;
+        }
+
+        .envelope-front {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: 4;
+        }
+
+        .envelope-front::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-left: 165px solid transparent;
+            border-right: 165px solid transparent;
+            border-bottom: 105px solid #b995c9;
+        }
+
+        .envelope-front::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-left: 165px solid #d8c1e2;
+            border-right: 165px solid transparent;
+            border-top: 100px solid transparent;
+        }
+
+        /* Solapa */
+
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 165px solid transparent;
+            border-right: 165px solid transparent;
+            border-top: 110px solid #ddc9e6;
+            transform-origin: top center;
+            transition: transform 1s ease;
+            z-index: 6;
+        }
+
+        /* Corazón */
+
+        .heart {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -20%);
+            font-size: 35px;
+            color: #fffaff;
+            z-index: 7;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Carta dentro del sobre */
+
+        .paper-inside {
+            position: absolute;
+            width: 270px;
+            height: 175px;
+            background: #fffaff;
+            left: 30px;
+            bottom: 20px;
+            z-index: 2;
+            border-radius: 3px;
+            box-shadow: 0 5px 15px rgba(50, 30, 60, 0.1);
+            transition:
+                transform 1.3s ease,
+                z-index 0s linear 0.7s;
+        }
+
+        /* =========================
+           SOBRE ABIERTO
+        ========================= */
+
+        .envelope-container.open .flap {
+            transform: rotateX(180deg);
+        }
+
+        .envelope-container.open .heart {
+            opacity: 0;
+        }
+
+        .envelope-container.open .paper-inside {
+            transform: translateY(-180px);
+            z-index: 8;
+        }
+
+        .envelope-container.open {
+            animation: envelopeExit 1.5s ease 1.8s forwards;
+        }
+
+        @keyframes envelopeExit {
+            to {
+                transform: translateY(120vh);
+                opacity: 0;
+            }
+        }
+
+        /* =========================
+           PANTALLA DE LA CARTA
+        ========================= */
+
+        .letter-screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1.2s ease;
+            z-index: 5;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .letter-screen.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .letter {
+            width: min(700px, 94vw);
+            max-height: 88vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            background: #fffaff;
+
+            padding: 55px 65px;
+
+            border-radius: 5px;
+
+            box-shadow:
+                0 25px 70px rgba(65, 45, 75, 0.16);
+
+            position: relative;
+
+            transform: translateY(30px);
+
+            animation: paperAppear 1.5s ease forwards;
+
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @keyframes paperAppear {
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .letter::before {
+            content: "";
+            position: absolute;
+            inset: 14px;
+            border: 1px solid rgba(150, 116, 170, 0.25);
+            pointer-events: none;
+        }
+
+        /* =========================
+           ENCABEZADO
+        ========================= */
+
+        .letter-header {
+            margin-bottom: 35px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #8b6c9a;
+            letter-spacing: 1px;
+        }
+
+        .letter-header strong {
+            color: #57485f;
+        }
+
+        /* =========================
+           CUERPO
+        ========================= */
+
+        .letter-body {
+            font-size: 18px;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 20px;
+            background: #80628e;
+            margin-left: 3px;
+            animation: blink 0.8s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 50% {
+                opacity: 1;
+            }
+
+            51%, 100% {
+                opacity: 0;
+            }
+        }
+
+        /* =========================
+           MENSAJE FINAL
+        ========================= */
+
+        .final-message {
+            display: none;
+            text-align: center;
+            margin-top: 40px;
+            animation: finalAppear 2s ease forwards;
+        }
+
+        .final-message.show {
+            display: block;
+        }
+
+        .birthday {
+            font-family: Georgia, serif;
+            font-size: clamp(30px, 6vw, 55px);
+            color: #9771aa;
+            font-style: italic;
+        }
+
+        .final-message p {
+            margin-top: 15px;
+            font-size: 18px;
+            color: #75627d;
+        }
+
+        @keyframes finalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* =========================
+           ESTRELLAS FINALES
+        ========================= */
+
+        .final-stars {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            display: none;
+            z-index: 20;
+        }
+
+        .final-stars.show {
+            display: block;
+        }
+
+        .final-star {
+            position: absolute;
+            color: #aa88ba;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% {
+                transform: scale(0.5) rotate(0deg);
+                opacity: 0.2;
+            }
+
+            50% {
+                transform: scale(1.4) rotate(180deg);
+                opacity: 1;
+            }
+        }
+
+        /* =========================
+           CELULAR
+        ========================= */
+
+        @media (max-width: 600px) {
+
+            body {
+                min-height: 100dvh;
+            }
+
+            .intro {
+                padding: 15px;
+            }
+
+            .intro-text {
+                font-size: 15px;
+                margin-bottom: 25px;
+            }
+
+            .envelope-container {
+                width: 280px;
+                height: 200px;
+            }
+
+            .envelope {
+                height: 160px;
+            }
+
+            .envelope-front::before {
+                border-left-width: 140px;
+                border-right-width: 140px;
+                border-bottom-width: 90px;
+            }
+
+            .envelope-front::after {
+                border-left-width: 140px;
+                border-top-width: 85px;
+            }
+
+            .flap {
+                border-left-width: 140px;
+                border-right-width: 140px;
+                border-top-width: 95px;
+            }
+
+            .paper-inside {
+                width: 230px;
+                height: 150px;
+                left: 25px;
+            }
+
+            /* Carta en teléfono */
+
+            .letter-screen {
+                padding: 12px;
+                align-items: flex-start;
+                padding-top: 25px;
+                padding-bottom: 25px;
+            }
+
+            .letter {
+                width: 100%;
+                max-width: 100%;
+                max-height: 92dvh;
+
+                padding: 42px 25px 45px;
+
+                border-radius: 6px;
+            }
+
+            .letter::before {
+                inset: 9px;
+            }
+
+            .letter-header {
+                font-size: 12px;
+                line-height: 1.7;
+                margin-bottom: 25px;
+            }
+
+            .letter-body {
+                font-size: 16px;
+                line-height: 1.8;
+            }
+
+            .cursor {
+                height: 18px;
+            }
+
+            .birthday {
+                font-size: 34px;
+                line-height: 1.2;
+            }
+
+            .final-message p {
+                font-size: 16px;
+            }
+        }
+
+        /* =========================
+           TELÉFONOS MUY PEQUEÑOS
+        ========================= */
+
+        @media (max-width: 380px) {
+
+            .envelope-container {
+                transform: scale(0.88);
+            }
+
+            .letter-screen {
+                padding: 8px;
+                padding-top: 15px;
+            }
+
+            .letter {
+                padding: 38px 20px 40px;
+                max-height: 94dvh;
+            }
+
+            .letter-body {
+                font-size: 15px;
+                line-height: 1.75;
+            }
+
+            .letter-header {
+                font-size: 11px;
+            }
+
+            .birthday {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ESTRELLAS DEL FONDO -->
+    <div class="stars" id="stars"></div>
+
+    <!-- =========================
+         INTRO / SOBRE
+    ========================= -->
+
+    <section class="intro" id="intro">
+
+        <div class="intro-text">
+            You have a letter ♡
+        </div>
+
+        <div
+            class="envelope-container"
+            id="envelopeContainer"
+            onclick="openLetter()"
+        >
+
+            <div class="paper-inside"></div>
+
+            <div class="envelope">
+
+                <div class="flap"></div>
+
+                <div class="envelope-front"></div>
+
+                <div class="heart">
+                    ♡
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =========================
+         PANTALLA DE LA CARTA
+    ========================= -->
+
+    <section class="letter-screen" id="letterScreen">
+
+        <div class="letter">
+
+            <div class="letter-header">
+
+                <div>
+                    <strong>TO:</strong> Nana ♡
+                </div>
+
+                <div>
+                    <strong>FROM:</strong> Annie
+                </div>
+
+            </div>
+
+            <div
+                class="letter-body"
+                id="letterText"
+            ></div>
+
+            <span
+                class="cursor"
+                id="cursor"
+            ></span>
+
+            <!-- MENSAJE FINAL -->
+
+            <div
+                class="final-message"
+                id="finalMessage"
+            >
+
+                <div class="birthday">
+                    Happy Birthday, Nana ♡
+                </div>
+
+                <p>
+                    I'm really glad you exist. ✦
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ESTRELLAS DEL FINAL -->
+
+    <div
+        class="final-stars"
+        id="finalStars"
+    ></div>
+
+
+    <script>
+
+        /* =========================
+           CREAR ESTRELLAS
+        ========================= */
+
+        const starsContainer =
+            document.getElementById("stars");
+
+        const symbols = ["✦", "✧", "⋆", "♡", "·"];
+
+        for (let i = 0; i < 30; i++) {
+
+            const star =
+                document.createElement("span");
+
+            star.classList.add("star");
+
+            star.textContent =
+                symbols[Math.floor(Math.random() * symbols.length)];
+
+            star.style.left =
+                Math.random() * 100 + "%";
+
+            star.style.animationDuration =
+                (8 + Math.random() * 10) + "s";
+
+            star.style.animationDelay =
+                Math.random() * 8 + "s";
+
+            star.style.fontSize =
+                (10 + Math.random() * 15) + "px";
+
+            starsContainer.appendChild(star);
+        }
+
+
+        /* =========================
+           ABRIR CARTA
+        ========================= */
+
+        function openLetter() {
+
+            const envelope =
+                document.getElementById("envelopeContainer");
+
+            const intro =
+                document.getElementById("intro");
+
+            const letterScreen =
+                document.getElementById("letterScreen");
+
+            envelope.classList.add("open");
+
+            setTimeout(() => {
+
+                intro.classList.add("hide");
+
+                letterScreen.classList.add("show");
+
+            }, 1800);
+
+            setTimeout(() => {
+
+                typeLetter();
+
+            }, 3000);
+        }
+
+
+        /* =========================
+           TEXTO DE LA CARTA
+        ========================= */
+
+        const letter = `The way we met was honestly a little unusual, and I still remember it so clearly. I had mistaken you for someone else, and somehow, that small coincidence became one of the sweetest things that could have happened to me. Sometimes the most unexpected moments in life quietly lead us toward people who end up meaning much more to us than we ever imagined.
+
+I know your birthday has already passed, and I'm truly sorry that I couldn't write this to you sooner. I don't really have an excuse for being late. I simply wanted to take my time and find the right words, because I didn't want to send you something that felt rushed or ordinary.
+
+Even though we haven't talked as much as I would have liked, there isn't a day when I don't think about you and remember how much you mean to me. Distance, time, and silence don't erase the affection I have for you. Some people stay in our thoughts even when we don't speak every day, and you are one of those people for me.
+
+I hope, more than anything, that you are doing well and that life has been gentle with you. You deserve beautiful things, peaceful days, genuine happiness, and people who remind you of how special you are. I want you to know that I value you so much and that I'm incredibly grateful that our paths crossed.
+
+You are someone I care about deeply, and I consider you a truly wonderful friend. Even if we don't talk as often as I wish we could, my affection for you has never disappeared. I hope that, wherever life takes us, you always find little reasons to smile, moments that make your heart feel warm, and dreams that slowly become real.
+
+I also hope that one day we can finally see each other in person. I would love to sit with you, laugh together, make memories, and tell you face to face all the things that sometimes feel impossible to express through a screen.
+
+Until that day comes, I just want you to remember something simple: you are loved, you are appreciated, and your existence has made the world a little more beautiful.
+
+Happy birthday, Nana. I hope this new chapter of your life brings you the kind of happiness that stays, the kind of peace that feels like home, and countless beautiful memories that you will carry with you for years to come.
+
+With all my love and affection,
+Annie ♡`;
+
+
+        /* =========================
+           MÁQUINA DE ESCRIBIR
+        ========================= */
+
+        function typeLetter() {
+
+            const text =
+                document.getElementById("letterText");
+
+            const cursor =
+                document.getElementById("cursor");
+
+            let index = 0;
+
+            const speed = 30;
+
+            function write() {
+
+                if (index < letter.length) {
+
+                    text.textContent +=
+                        letter.charAt(index);
+
+                    index++;
+
+                    text.parentElement.scrollTop =
+                        text.parentElement.scrollHeight;
+
+                    setTimeout(write, speed);
+
+                } else {
+
+                    setTimeout(() => {
+
+                        cursor.style.display = "none";
+
+                        showFinal();
+
+                    }, 1500);
+                }
+            }
+
+            write();
+        }
+
+
+        /* =========================
+           MENSAJE FINAL
+        ========================= */
+
+        function showFinal() {
+
+            const finalMessage =
+                document.getElementById("finalMessage");
+
+            const finalStars =
+                document.getElementById("finalStars");
+
+            finalMessage.classList.add("show");
+
+            finalStars.classList.add("show");
+
+            const symbols =
+                ["✦", "✧", "⋆", "♡"];
+
+            for (let i = 0; i < 20; i++) {
+
+                const star =
+                    document.createElement("span");
+
+                star.classList.add("final-star");
+
+                star.textContent =
+                    symbols[
+                        Math.floor(
+                            Math.random() * symbols.length
+                        )
+                    ];
+
+                star.style.left =
+                    Math.random() * 100 + "%";
+
+                star.style.top =
+                    Math.random() * 100 + "%";
+
+                star.style.fontSize =
+                    (12 + Math.random() * 20) + "px";
+
+                star.style.animationDelay =
+                    Math.random() * 2 + "s";
+
+                finalStars.appendChild(star);
+            }
+        }
+
+    </script>
+
+</body>
+</html>
